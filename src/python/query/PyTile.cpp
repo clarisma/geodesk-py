@@ -76,11 +76,11 @@ PyObject* PyTile::richcompare(PyTile* self, PyObject* other, int op)
 		switch (op)
 		{
 		case Py_EQ:
-			res = (self->store == tile->store && self->tip == tile->tip) ?
+			res = (self->store == tile->store && self->tip_ == tile->tip_) ?
 				Py_True : Py_False;
 			break;
 		case Py_NE:
-			res = (self->store != tile->store || self->tip != tile->tip) ?
+			res = (self->store != tile->store || self->tip_ != tile->tip_) ?
 				Py_True : Py_False;
 			break;
 		default:

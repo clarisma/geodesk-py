@@ -91,6 +91,12 @@ void PyFeatures::dealloc(PyFeatures* self)
     Py_TYPE(self)->tp_free(self);
 }
 
+PyFeatures* PyFeatures::error(const char* what)
+{
+    Environment::get().raiseQueryException(what);
+    return nullptr;
+}
+
 PyObject* PyFeatures::dir(PyFeatures* self, PyObject* args, PyObject* kwargs)
 {
     return Python::createList(ATTR_NAMES, ATTR_COUNT);
@@ -283,7 +289,7 @@ PyObject* PyFeatures::getFirst(bool mustHaveOne, bool mayHaveMore) const
             ++iter;
             if (iter != nullptr)
             {
-                Py_DECREF(result);
+                Py_XDECREF(result);
                 Environment::get().raiseQueryException(
                     "Expected only one feature, but found multiple.");
                 // TODO: list them
@@ -488,31 +494,7 @@ bool PyFeatures::containsAnonNode(PyAnonymousNode* node) const
 
 PyObject* PyFeatures::area(PyFeatures* self)
 {
-    double totalArea = 0;
-    int res = self->forEach([&totalArea](PyObject* item)
-    {
-        if (Py_TYPE(item) == &PyFeature::TYPE)
-        {
-            PyFeature* feature = (PyFeature*)item;
-            FeaturePtr f = feature->feature;
-            if (f.isArea())
-            {
-                double area;
-                if (f.isWay())
-                {
-                    area = Area::ofWay(WayPtr(f));
-                }
-                else
-                {
-                    assert(f.isRelation());
-                    area = Area::ofRelation(feature->store, RelationPtr(f));
-                }
-                totalArea += area;
-            }
-        }
-        // ignore anonymous nodes because their area is zero
-    });
-    return res == 0 ? PyFloat_FromDouble(totalArea) : NULL;
+    return PyFloat_FromDouble(self->Selection::area());
 }
 
 PyObject* PyFeatures::count(PyFeatures* self)
@@ -540,30 +522,7 @@ PyObject* PyFeatures::guid(PyFeatures* self)
 
 PyObject* PyFeatures::length(PyFeatures* self)
 {
-    // TODO: Can this be confused with "count"?
-    // Make it total_length?
-    // Would need to change area to total_area
-
-    double totalLength = 0;
-    int res = self->forEach([&totalLength](PyObject* item)
-    {
-        if (Py_TYPE(item) == &PyFeature::TYPE)
-        {
-            PyFeature* feature = (PyFeature*)item;
-            FeaturePtr f = feature->feature;
-            if (f.isWay())
-            {
-                totalLength += Length::ofWay(WayPtr(f));
-            }
-            else if (f.isRelation())
-            {
-                totalLength += Length::ofRelation(feature->store, RelationPtr(f));
-            }
-            // ignore nodes because their length is zero
-        }
-        // ignore anonymous nodes because their length is zero
-    });
-    return res==0 ? PyFloat_FromDouble(totalLength) : NULL;
+    return PyFloat_FromDouble(self->Selection::length());
 }
 
 PyObject* PyFeatures::list(PyFeatures* self)

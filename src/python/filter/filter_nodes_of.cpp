@@ -9,24 +9,13 @@ PyFeatures* filters::nodes_of(PyFeatures* self, PyObject* args, PyObject* kwargs
 	PyObject* arg = Python::checkSingleArg(args, kwargs, "Feature");
 	if (!arg) return NULL;
 
-	if (self->kind() != Selection::WORLD)
-	{
-		if (self->kind() == Selection::EMPTY)
-		{
-			return Python::newRef(self);
-		}
-		PyErr_SetString(PyExc_NotImplementedError,
-			"nodes_of is not implemented for this type of feature set");
-		return NULL;
-	}
-
 	if (arg->ob_type == &PyFeature::TYPE)
 	{
 		PyFeature* feature = (PyFeature*)arg;
 		// TODO: What does "nodes" return for a relation? (Right now, an empty set)
 		if (feature->feature.isWay())
 		{
-			return self->withNodesOf(WayPtr(feature->feature));
+			return self->withNodesOf(feature->store, WayPtr(feature->feature));
 		}
 		return PyFeatures::getEmpty();
 	}

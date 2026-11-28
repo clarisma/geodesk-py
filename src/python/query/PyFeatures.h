@@ -63,6 +63,8 @@ public:
         return Environment::get().getEmptyFeatures();
     }
 
+    static PyFeatures* error(const char* what);
+
     static PyFeatures* build(PyObject* args, PyObject* kwds);
 
     static PyFeatures* create(int kind, int flags, FeatureTypes types,
