@@ -72,8 +72,9 @@ PyFeatures* PyFeatures::createEmpty()
     PyFeatures* self = (PyFeatures*)TYPE.tp_alloc(&TYPE, 0);
     if (self) [[likely]]
     {
-        ::new (self) Selection(EMPTY, 0, 0, nullptr,
-    {}, nullptr, nullptr);
+        ::new (static_cast<Selection*>(self))
+            Selection(EMPTY, 0, 0, nullptr,
+        {}, nullptr, nullptr);
     }
     return self;
 }
@@ -97,6 +98,28 @@ PyObject* PyFeatures::dir(PyFeatures* self, PyObject* args, PyObject* kwargs)
     return Python::createList(ATTR_NAMES, ATTR_COUNT);
 }
 
+PyObject* PyFeatures::getParentIter()
+{
+    if (relatedFeature().isNull())  [[unlikely]]
+    {
+        return PyNodeParentIterator::create(this, relatedAnonymousNode());
+    }
+
+    if ((types() & FeatureTypes::WAYS) == 0) [[likely]]
+    {
+        // only parent relations accepted
+        return PyParentRelationIterator::create(this,
+            relatedFeature().relationTableFast());
+    }
+
+    assert(relatedFeature().isNode());
+    return PyNodeParentIterator::create(
+        this, NodePtr(relatedFeature()),
+        (types() & FeatureTypes::RELATIONS) == 0 ?
+        PyNodeParentIterator::IterationStatus::WAYS :
+        PyNodeParentIterator::IterationStatus::RELATIONS);
+}
+
 PyObject* PyFeatures::getIter()
 {
     switch (kind_)
@@ -107,8 +130,12 @@ PyObject* PyFeatures::getIter()
         return PyWayNodeIterator::create(this);
     case MEMBERS:
         return PyMemberIterator::create(this);
+    case PARENTS:
+        return getParentIter();
+    default:
+        return Python::newRef(this);
+        // PyFeatures itself is an empty iterator
     }
-    // TODO
 }
 
 PyObject* PyFeatures::iter(PyFeatures* self)

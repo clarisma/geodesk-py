@@ -142,6 +142,7 @@ public:
     int forEach(FeatureFunction func);
     PyObject* getFirst(bool mustHaveOne, bool mayHaveMore) const;
     PyObject* getIter();
+    PyObject* getParentIter();
     PyObject* getList(Py_ssize_t maxLen);
     static int isTrue(PyFeatures* self);
     bool containsFeature(PyFeature* feature) const;
