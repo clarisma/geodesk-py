@@ -289,7 +289,8 @@ PyObject* PyFeatures::getFirst(bool mustHaveOne, bool mayHaveMore) const
             ++iter;
             if (iter != nullptr)
             {
-                Py_XDECREF(result);
+                if (!result) [[unlikely]] return nullptr;
+                Py_DECREF(result);
                 Environment::get().raiseQueryException(
                     "Expected only one feature, but found multiple.");
                 // TODO: list them
