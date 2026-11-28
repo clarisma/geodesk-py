@@ -475,7 +475,7 @@ PyObject* PyFeatures::next(PyFeatures* self)
 bool PyFeatures::containsFeature(PyFeature* feature) const
 {
     if (feature->store != store()) [[unlikely]] return false;
-    return Selection::contains(feature->feature);
+    return Selection::containsFeature(feature->feature);
 }
 
 bool PyFeatures::containsAnonNode(PyAnonymousNode* node) const
