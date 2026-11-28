@@ -261,3 +261,34 @@ PyTypeObject PyTile::TYPE =
 	// .tp_iter = (getiterfunc)iter,
 	// .tp_iternext = (iternextfunc)next,
 };
+
+/*
+PyObject* PyTile::tiles(std::span<FeaturePtr> features, const Box& bounds)
+{
+	PyObject* list = PyList_New(0);
+	if (!list) return nullptr;
+
+
+	{
+		FeatureStore* store = self->store();
+		TileIndexWalker tiw(store->tileIndex(), store->zoomLevels(), self->bounds(), self->filter());
+		do
+		{
+			PyTile* tile = PyTile::create(store, tiw.currentTile(), tiw.currentTip());
+			if (tile)
+			{
+				if (PyList_Append(list, tile) == 0)
+				{
+					Py_DECREF(tile);
+					continue;
+				}
+				Py_DECREF(tile);
+			}
+			Py_DECREF(list);
+			return NULL;
+		}
+		while (tiw.next());
+	}
+	return list;
+}
+*/

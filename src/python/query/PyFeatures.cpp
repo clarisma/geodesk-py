@@ -3,7 +3,6 @@
 
 #include "PyFeatures.h"
 #include <geodesk/feature/FeatureIterator.h>
-#include <geodesk/filter/ComboFilter.h>
 #include <geodesk/filter/IntersectsFilter.h>
 // #include "match/MatcherDecoder.h"       // TODO: remove (only needed for explain)
 #include <geodesk/geom/Area.h>
@@ -14,7 +13,6 @@
 #include "python/format/PyFormatter.h"
 #include "python/format/PyMap.h"
 #include "python/geom/PyBox.h"
-#include "python/geom/PyCoordinate.h"
 #include "python/util/PyFastMethod.h"
 #include "PyQuery.h"
 #include "PyTile.h"
@@ -189,7 +187,15 @@ PyObject* PyFeatures::call(PyFeatures* self, PyObject* args, PyObject* kwargs)
         {
             const char* query = PyUnicode_AsUTF8(arg);
             if (!query) return nullptr;
-            return self->withQuery(query);
+            try
+            {
+                return self->withQuery(query);
+            }
+            catch (const ParseException& ex)
+            {
+                Environment::get().raiseQueryException(ex.what());
+                return nullptr;
+            }
         }
         if (type == &TYPE)
         {
