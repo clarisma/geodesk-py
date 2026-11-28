@@ -24,6 +24,12 @@ PyFeatures* filters::with_role(PyFeatures* self, PyObject* args, PyObject* kwarg
 		PyObject* arg = PyTuple_GET_ITEM(args, 0);
 		if (!PyUnicode_Check(arg)) args = arg;
 	}
+
+	if (self->kind() != Selection::WORLD && self->kind() != Selection::MEMBERS)
+	{
+		return PyFeatures::getEmpty();
+	}
+
 	PyObject* seq = PySequence_Fast(args, "expected an iterable");
 	if (!seq) return NULL;
 

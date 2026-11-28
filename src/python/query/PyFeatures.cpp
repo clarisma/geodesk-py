@@ -193,15 +193,7 @@ PyObject* PyFeatures::call(PyFeatures* self, PyObject* args, PyObject* kwargs)
         {
             const char* query = PyUnicode_AsUTF8(arg);
             if (!query) return nullptr;
-            try
-            {
-                return self->withQuery(query);
-            }
-            catch (const ParseException& ex)
-            {
-                Environment::get().raiseQueryException(ex.what());
-                return nullptr;
-            }
+            return self->withQuery(query);
         }
         if (type == &TYPE)
         {
