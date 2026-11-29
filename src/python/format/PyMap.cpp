@@ -936,12 +936,14 @@ void MapWriter::writeObject(PyObject* obj)
 	else if (Python::isIterable(obj))
 	{
 		PyObject* iter = PyObject_GetIter(obj);
+		// TODO: check for null iter
 		PyObject* childObj;
 		while ((childObj = PyIter_Next(iter)))
 		{
 			writeObject(childObj);
 			Py_DECREF(childObj);
 		}
+		Py_DECREF(iter);
 		return;		// don't continue to attributes/tooltip/link
 	}
 	else if (Environment::get().getGeosGeometry(obj, (GEOSGeometry**)&geom))

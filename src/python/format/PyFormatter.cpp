@@ -185,6 +185,7 @@ void PyFormatter::write(FeatureWriter* writer)
 	{
 		writer->writeHeader();
 		PyObject* iter = PyObject_GetIter(target);
+		// TODO: check for null iter
 		PyObject* item;
 		uint64_t count=0;
 		while ((item = PyIter_Next(iter)))
@@ -204,6 +205,7 @@ void PyFormatter::write(FeatureWriter* writer)
 			count++;
 			if (count == limit) break;
 		}
+		Py_DECREF(iter);
 		writer->writeFooter();
 	}
 	writer->flush();

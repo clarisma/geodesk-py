@@ -94,8 +94,8 @@ PyObject* PyMemberIterator::create(PyFeature* rel)
 
 void PyMemberIterator::dealloc(PyMemberIterator* self)
 {
-    Py_DECREF(self->target);
     self->iter.~MemberIterator();
+    Py_DECREF(self->target);
     Py_TYPE(self)->tp_free(self);
 }
 

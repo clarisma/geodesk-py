@@ -41,8 +41,8 @@ PyObject* PyParentRelationIterator::create(PyFeatures* features, DataPtr pRelTab
 
 void PyParentRelationIterator::dealloc(PyParentRelationIterator* self)
 {
-    Py_DECREF(self->target);
     self->iter.~ParentRelationIterator();
+    Py_DECREF(self->target);
     Py_TYPE(self)->tp_free(self);
 }
 
