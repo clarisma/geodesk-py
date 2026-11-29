@@ -4,6 +4,7 @@ from geodesk import *
 def test_change():
     features = Features("d:\\geodesk\\tests\\mcu")
     f = features("w[highway]").first
+    assert f is not None
     changes = Changes()
     print(changes[f].tags)
     """
@@ -35,7 +36,7 @@ def test_change():
     print (w1.tags)
     print (w1.nodes)
 
-    r1 = changes.create([n1,w1], "route", "bus")
+    r1 = changes.create([n1,w1], route="bus")
     print (r1.tags)
     print (r1.members)
     assert r1.is_relation
