@@ -203,9 +203,10 @@ PyObject* PyFeatures::call(PyFeatures* self, PyObject* args, PyObject* kwargs)
         {
             PyFeature* feature = (PyFeature*)arg;
             IntersectsFilterFactory filterFactory;
-            // TODO: check if factory throws or returns null?
-            return self->withFilter(filterFactory.forFeature(
-                feature->store, feature->feature));
+            const Filter* filter = filterFactory.forFeature(
+                feature->store, feature->feature);
+            if (!filter) [[unlikely]] return getEmpty();
+            return self->withFilter(filter);
         }
         if (type->tp_name[0] != 'g')    
         {
