@@ -222,8 +222,9 @@ PyObject* PyFeatures::call(PyFeatures* self, PyObject* args, PyObject* kwargs)
                 GEOSContextHandle_t context = Environment::get().getGeosContext();
                 // TODO: Use Filters::intersect(geom)
                 IntersectsFilterFactory filterFactory;
-                // TODO: check if factory throws or returns null?
-                return self->withFilter(filterFactory.forGeometry(context, geom));
+                const Filter* filter = filterFactory.forGeometry(context, geom);
+                if (!filter) [[unlikely]] return getEmpty();
+                return self->withFilter(filter);
             }
         }
         

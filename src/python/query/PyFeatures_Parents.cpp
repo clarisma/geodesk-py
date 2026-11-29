@@ -34,7 +34,7 @@ PyObject* PyParentRelationIterator::create(PyFeatures* features, DataPtr pRelTab
         // FeatureStore, the matcher and the filter stay alive as long as
         // the PyMemberIterator is alive
         new(&self->iter)ParentRelationIterator(features->store(), pRelTable,
-            features->matcher(), features->filter());
+            features->types(), features->matcher(), features->filter());
     }
     return (PyObject*)self;
 }
