@@ -144,7 +144,8 @@ public:
 
 	PyFeatures* getEmptyFeatures();
 	PyTags* getEmptyTags();
-	PyObject* raiseQueryException(const char* format, ...);
+	PyObject* raiseQueryException(const char* msg) const;
+	PyObject* raiseFormattedQueryException(const char* format, ...) const;
 
 private:
 	static Environment ENV;

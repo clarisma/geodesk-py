@@ -105,7 +105,7 @@ PyObject* PyNodeParentIterator::create(PyFeatures* features, NodePtr node, int s
         {
             // If we need relations, initialize the iterator
             new(&self->relationIter)ParentRelationIterator(features->store(),
-                node.relationTableFast(), features->matcher(), secondaryFilter);
+                node.relationTableFast(), features->types(), features->matcher(), secondaryFilter);
         }
         new(&self->featureNodeFilter)FeatureNodeFilter(node, secondaryFilter);
         // We don't change refcount of the secondary filter, since we can
