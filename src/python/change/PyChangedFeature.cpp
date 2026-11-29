@@ -206,7 +206,7 @@ PyObject* PyChangedFeature::getattr(PyChangedFeature* self, PyObject *nameObj)
 }
 
 
-PyObject* PyChangedFeature::loadNodes(Changeset* changes, FeatureStore* store, WayPtr way)
+PyObject* PyChangedFeature::loadNodes(Changeset* changes, const FeatureStore* store, WayPtr way)
 {
 	WayNodeIterator iter(store, way, true, store->hasWaynodeIds());
 	int count = iter.remaining();
@@ -239,7 +239,7 @@ PyObject* PyChangedFeature::loadNodes(Changeset* changes, FeatureStore* store, W
 	return list;
 }
 
-PyObject* PyChangedFeature::loadMembers(Changeset* changes, FeatureStore* store, RelationPtr rel)
+PyObject* PyChangedFeature::loadMembers(Changeset* changes, const FeatureStore* store, RelationPtr rel)
 {
 	PyObject* list = PyList_New(0);
 	if (!list) return nullptr;

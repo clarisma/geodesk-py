@@ -33,7 +33,7 @@ public:
     bool addFrom(PyObject *obj);
     bool applyTo(PyObject* dict) const;
 
-    static PyObject* createTags(FeatureStore* store, FeaturePtr feature);
+    static PyObject* createTags(const FeatureStore* store, FeaturePtr feature);
     static PyObject* createTags(PyObject* original);
     static PyObject* coerceValue(PyObject* value);
     static bool checkKey(PyObject* key);

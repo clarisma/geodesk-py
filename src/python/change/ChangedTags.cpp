@@ -203,7 +203,7 @@ bool ChangedTags::hasTags(PyObject* original)
         // as real tags
 }
 
-PyObject* ChangedTags::createTags(FeatureStore* store, FeaturePtr feature)
+PyObject* ChangedTags::createTags(const FeatureStore* store, FeaturePtr feature)
 {
     PyObject* dict = PyDict_New();
     if (!dict) return nullptr;

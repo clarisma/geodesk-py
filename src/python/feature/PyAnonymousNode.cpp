@@ -14,7 +14,7 @@
 #include "python/util/PyHash.h"
 
 
-PyObject* PyAnonymousNode::create(const FeatureStore* store, uint64_t id, int32_t x, int32_t y)
+PyAnonymousNode* PyAnonymousNode::create(const FeatureStore* store, uint64_t id, int32_t x, int32_t y)
 {
     PyAnonymousNode* self = (PyAnonymousNode*)
         PyAnonymousNode::TYPE.tp_alloc(&PyAnonymousNode::TYPE, 0);

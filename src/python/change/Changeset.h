@@ -38,8 +38,8 @@ public:
     {
         return createFeature2D(PyChangedFeature::Type::RELATION, children);
     }
-    PyChangedFeature* modify(FeatureStore* store, uint64_t id, Coordinate xy);
-    PyChangedFeature* modify(FeatureStore* store, FeaturePtr feature);
+    PyChangedFeature* modify(const FeatureStore* store, uint64_t id, Coordinate xy);
+    PyChangedFeature* modify(const FeatureStore* store, FeaturePtr feature);
     PyChangedFeature* modify(PyFeature* feature);
     PyChangedFeature* modify(PyAnonymousNode* feature);
     PyChangedFeature* tryModify(PyObject* obj);

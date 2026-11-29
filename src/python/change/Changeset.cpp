@@ -81,7 +81,7 @@ PyChangedFeature* Changeset::createFeature2D(int type, PyObject* children)
 	return f;
 }
 
-PyChangedFeature* Changeset::modify(FeatureStore* store, uint64_t id, Coordinate xy)
+PyChangedFeature* Changeset::modify(const FeatureStore* store, uint64_t id, Coordinate xy)
 {
 	auto it = existingAnonNodes_.find(xy);
 	if (it != existingAnonNodes_.end())

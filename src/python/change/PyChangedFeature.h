@@ -174,8 +174,8 @@ private:
 	//bool setOrRemoveTags(PyObject* dict);
 	//static bool isAtomicTagValue(PyObject* obj);
 
-	static PyObject* loadNodes(Changeset* changes, FeatureStore* store, WayPtr way);
-	static PyObject* loadMembers(Changeset* changes, FeatureStore* store, RelationPtr rel);
+	static PyObject* loadNodes(Changeset* changes, const FeatureStore* store, WayPtr way);
+	static PyObject* loadMembers(Changeset* changes, const FeatureStore* store, RelationPtr rel);
 
 	static PyChangedFeature* coerceChild(Changeset* changes, PyObject* item, bool forRelation);
 	static PyObject* coerceChild(PyObject* parent, PyObject* item);

@@ -137,7 +137,7 @@ public:
 
     Coordinate xy() const { return {x_, y_}; }
 
-    static PyObject* create(const FeatureStore* store, uint64_t id, int32_t x, int32_t y);
+    static PyAnonymousNode* create(const FeatureStore* store, uint64_t id, int32_t x, int32_t y);
     static void dealloc(PyAnonymousNode* self);
     static PyObject* getattr(PyAnonymousNode* self, PyObject* name);
     static Py_hash_t hash(PyAnonymousNode* self);
