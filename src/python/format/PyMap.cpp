@@ -224,6 +224,7 @@ void PyMap::dealloc(PyMap* self)
 	{
 		Py_XDECREF(*p++);
 	}
+	Py_TYPE(self)->tp_free(self);
 }
 
 void PyMap::releaseItems()
@@ -758,7 +759,7 @@ void MapWriter::writeWay(WayPtr way)
 }
 
 // TODO: don't allow placeholders/empty rels
-void MapWriter::writeRelation(FeatureStore* store, RelationPtr relation)
+void MapWriter::writeRelation(const FeatureStore* store, RelationPtr relation)
 {
 	if (relation.isArea())
 	{
@@ -785,7 +786,7 @@ void MapWriter::writeRelation(FeatureStore* store, RelationPtr relation)
 	
 }
 
-void MapWriter::writeRelationMembers(FeatureStore* store, RelationPtr relation, RecursionGuard& guard)
+void MapWriter::writeRelationMembers(const FeatureStore* store, RelationPtr relation, RecursionGuard& guard)
 {
 	bool first = true;
 	FastMemberIterator iter(store, relation);
@@ -936,12 +937,14 @@ void MapWriter::writeObject(PyObject* obj)
 	else if (Python::isIterable(obj))
 	{
 		PyObject* iter = PyObject_GetIter(obj);
+		// TODO: check for null iter
 		PyObject* childObj;
 		while ((childObj = PyIter_Next(iter)))
 		{
 			writeObject(childObj);
 			Py_DECREF(childObj);
 		}
+		Py_DECREF(iter);
 		return;		// don't continue to attributes/tooltip/link
 	}
 	else if (Environment::get().getGeosGeometry(obj, (GEOSGeometry**)&geom))

@@ -15,11 +15,11 @@ PyQuery* PyQuery::create(PyFeatures* features)
         self->target = features;
         // initialize Query in-place
         new(&self->query)Query(
-            features->store,
-            features->bounds,
-            features->acceptedTypes,
-            features->matcher,
-            features->filter);
+            features->store(),
+            features->bounds(),
+            features->types(),
+            features->matcher(),
+            features->filter());
     }
     return self;
 }
@@ -35,7 +35,7 @@ PyQuery* PyQuery::create(PyFeatures* features,
         Py_INCREF(features);
         self->target = features;
         // initialize Query in-place
-        new(&self->query)Query(features->store, box, types, matcher, filter);
+        new(&self->query)Query(features->store(), box, types, matcher, filter);
     }
     return self;
 }

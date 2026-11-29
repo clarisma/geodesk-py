@@ -59,6 +59,7 @@ PyFeatures* Environment::getEmptyFeatures()
     if (!emptyFeatures_)    [[unlikely]]
     {
         emptyFeatures_ = PyFeatures::createEmpty();
+        if (!emptyFeatures_) return nullptr;
     }
     return Python::newRef(emptyFeatures_);
 }
@@ -69,6 +70,7 @@ PyTags* Environment::getEmptyTags()
     if (!emptyTags_)    [[unlikely]]
     {
         emptyTags_ = PyTags::createEmpty();
+        if (!emptyTags_) return nullptr;
     }
     return Python::newRef(emptyTags_);
 }
@@ -97,7 +99,14 @@ void Environment::clearAndLogException()
 }
 
 
-PyObject* Environment::raiseQueryException(const char* format, ...)
+PyObject* Environment::raiseQueryException(const char* msg) const
+{
+    assert(queryException_);
+    PyErr_SetString(queryException_, msg);
+    return NULL;
+}
+
+PyObject* Environment::raiseFormattedQueryException(const char* format, ...) const
 {
     // TODO: Need to expose class to user
     assert(queryException_);

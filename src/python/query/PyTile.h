@@ -51,4 +51,6 @@ public:
 	static PyObject* size(PyTile* self);
 	static PyObject* tip(PyTile* self);
 	static PyObject* zoom(PyTile* self);
+
+	static PyObject* tiles(std::span<FeaturePtr> features, const Box& bounds);
 };

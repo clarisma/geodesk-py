@@ -64,7 +64,8 @@ PyObject* PyFormatter::call(PyFormatter* self, PyObject* args, PyObject* kwargs)
 void PyFormatter::dealloc(PyFormatter* self)
 {
 	Py_DECREF(self->target);		// never null
-	Py_XDECREF(self->idSchema);		// may be null	
+	Py_XDECREF(self->idSchema);		// may be null
+	Py_TYPE(self)->tp_free(self);
 }
 
 int PyFormatter::lookupAttr(PyObject* key)
@@ -185,6 +186,7 @@ void PyFormatter::write(FeatureWriter* writer)
 	{
 		writer->writeHeader();
 		PyObject* iter = PyObject_GetIter(target);
+		// TODO: check for null iter
 		PyObject* item;
 		uint64_t count=0;
 		while ((item = PyIter_Next(iter)))
@@ -204,6 +206,7 @@ void PyFormatter::write(FeatureWriter* writer)
 			count++;
 			if (count == limit) break;
 		}
+		Py_DECREF(iter);
 		writer->writeFooter();
 	}
 	writer->flush();
@@ -300,7 +303,7 @@ PyObject* PyFormatter::wkt(PyObject* obj)
 }
 
 void PyFormatter::writeIdViaCallable(FeatureWriter* writer,
-	FeatureStore* store, FeaturePtr feature, /* PyObject */ void* closure)
+	const FeatureStore* store, FeaturePtr feature, /* PyObject */ void* closure)
 {
 	PyObject* callable = (PyObject*)closure;
 	// TODO: We need to re-create the Feature based on FeatureStore and FeatureRef
