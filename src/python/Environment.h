@@ -5,9 +5,13 @@
 
 #include <geos_c.h>
 #include <Python.h>
+#include <clarisma/util/DateTime.h>
 #include <geodesk/match/Matcher.h>
+#include "python/util/CachedPythonRef.h"
 #include "python/util/util.h"
 
+
+class PyTags;
 using namespace geodesk;
 class PyFeatures;
 
@@ -20,6 +24,7 @@ public:
 	Environment();
 	~Environment();
 	int init();
+	void destroy();
 
 	enum Strings
 	{
@@ -86,6 +91,13 @@ public:
 	 */
 	PyObject* buildShapelyGeometry(GEOSGeometry* geom);
 
+	/**
+	 * Obtains the GEOS geometry wrapped by a Shapely object.
+	 *
+	 * @returns true if `obj` is a Shapely geometry (`*pGeom` is then
+	 *   guaranteed to be non-null); false if `obj` is not a Shapely
+	 *   geometry, or is `None`
+	 */
 	bool getGeosGeometry(PyObject* obj, GEOSGeometry** pGeom);
 	
 	static void reportGeosError(const char* format, ...)
@@ -103,24 +115,59 @@ public:
 		return Python::newRef(stringConstants_[code]);
 	}
 
+	PyObject* datetimeModule()
+	{
+		return datetimeModule_.getOrCreate(&createDatetimeModule);
+	}
+
+	PyObject* datetimeType()
+	{
+		return datetimeType_.getOrCreate(this,
+			&Environment::createDatetimeType);
+	}
+
+	PyObject* fromtimestampMethod()
+	{
+		return fromtimestampMethod_.getOrCreate(this,
+			&Environment::createFromtimestampMethod);
+	}
+
+	PyObject* utcTimezone()
+	{
+		return utcTimezone_.getOrCreate(this,
+			&Environment::createUtcTimezone);
+	}
+
+	PyObject* datetime(clarisma::DateTime timestamp);
+
 	static void clearAndLogException();
 
-	// PyFeatures* getEmptyFeatures();
-	PyObject* raiseQueryException(const char* format, ...);
+	PyFeatures* getEmptyFeatures();
+	PyTags* getEmptyTags();
+	PyObject* raiseQueryException(const char* msg) const;
+	PyObject* raiseFormattedQueryException(const char* format, ...) const;
 
 private:
 	static Environment ENV;
 
-	GEOSContextHandle_t geosContext_;
-	PyObject* shapelyModule_;
-	void** shapelyApiFunctions_;
-	// PyFeatures* emptyFeatures_;
-	PyObject* queryException_;		// not owned, don't refcount
-	// MatcherHolder allMatcher_;
-	// TODO: Decide where to keep this: here of in FeatureStore
-	// (should not be tied to FeatureStore)
-	PyObject* stringConstants_[STRING_CONSTANT_COUNT];
+	GEOSContextHandle_t geosContext_ = nullptr;
+	PyObject* shapelyModule_ = nullptr;
+	void** shapelyApiFunctions_ = nullptr;
+	PyFeatures* emptyFeatures_ = nullptr;
+	PyTags* emptyTags_ = nullptr;
+	PyObject* queryException_ = nullptr;		// not owned, don't refcount
+	PyObject* stringConstants_[STRING_CONSTANT_COUNT] = {};
+	CachedPythonRef datetimeModule_;
+	CachedPythonRef datetimeType_;
+	CachedPythonRef utcTimezone_;
+	CachedPythonRef fromtimestampMethod_;
+
 	static const char* STRING_CONSTANTS[STRING_CONSTANT_COUNT];
+
+	static PyObject* createDatetimeModule();
+	PyObject* createDatetimeType();
+	PyObject* createFromtimestampMethod();
+	PyObject* createUtcTimezone();
 
 	friend PyObject* PyInit__geodesk();
 };

@@ -4,16 +4,11 @@
 #include "Environment.h"
 #include <geos_c.h>
 #include "python/query/PyFeatures.h"
+#include "python/feature/PyTags.h"
 #include <clarisma/util/log.h>
 
-Environment::Environment() :
-    geosContext_(nullptr),
-    shapelyModule_(nullptr),
-    shapelyApiFunctions_(nullptr),
-    // emptyFeatures_(nullptr),
-    queryException_(nullptr)
+Environment::Environment()
 {
-    memset(stringConstants_, 0, sizeof(stringConstants_));
 }
 
 int Environment::init()
@@ -39,24 +34,46 @@ const char* Environment::STRING_CONSTANTS[STRING_CONSTANT_COUNT] =
 
 Environment::~Environment()
 {
-    Py_XDECREF(shapelyModule_);
-    if (geosContext_) GEOS_finish_r(geosContext_);
+    // Py_XDECREF(shapelyModule_);
+    // if (geosContext_) GEOS_finish_r(geosContext_);
     // Py_XDECREF(emptyFeatures_);
+    // Py_XDECREF(emptyTags_);
     // don't dispose of queryException_, it is tracked by the module itself
 }
 
-/*
+void Environment::destroy()
+{
+    Py_XDECREF(shapelyModule_);
+    if (geosContext_)
+    {
+        GEOS_finish_r(geosContext_);
+        geosContext_ = nullptr;
+    }
+    Py_XDECREF(emptyFeatures_);
+    Py_XDECREF(emptyTags_);
+    // don't dispose of queryException_, it is tracked by the module itself
+}
+
 PyFeatures* Environment::getEmptyFeatures()
 {
-    if (!emptyFeatures_)
+    if (!emptyFeatures_)    [[unlikely]]
     {
-        allMatcher_.addref();
-        emptyFeatures_ = PyFeatures::createEmpty(&allMatcher_);
+        emptyFeatures_ = PyFeatures::createEmpty();
+        if (!emptyFeatures_) return nullptr;
     }
-    Py_INCREF(emptyFeatures_);
-    return emptyFeatures_;
+    return Python::newRef(emptyFeatures_);
 }
-*/
+
+
+PyTags* Environment::getEmptyTags()
+{
+    if (!emptyTags_)    [[unlikely]]
+    {
+        emptyTags_ = PyTags::createEmpty();
+        if (!emptyTags_) return nullptr;
+    }
+    return Python::newRef(emptyTags_);
+}
 
 
 void Environment::clearAndLogException()
@@ -82,7 +99,14 @@ void Environment::clearAndLogException()
 }
 
 
-PyObject* Environment::raiseQueryException(const char* format, ...)
+PyObject* Environment::raiseQueryException(const char* msg) const
+{
+    assert(queryException_);
+    PyErr_SetString(queryException_, msg);
+    return NULL;
+}
+
+PyObject* Environment::raiseFormattedQueryException(const char* format, ...) const
 {
     // TODO: Need to expose class to user
     assert(queryException_);
@@ -109,10 +133,62 @@ PyObject* Environment::buildShapelyGeometry(GEOSGeometry* geom)
 
 bool Environment::getGeosGeometry(PyObject* obj, GEOSGeometry** pGeom)
 {
+    // Shapely returns nullptr instead of a valid GEOSGeometry
+    // (while returning true) if handed `None` (cause for #93 and #78)
+
     void** shapelyFunctions = getShapelyFunctions();
     if (!shapelyFunctions) return false;
-    return ((ShapelyGetGEOSGeometryFunc)shapelyFunctions[1])(obj, pGeom);
+    if (!((ShapelyGetGEOSGeometryFunc)shapelyFunctions[1])(obj, pGeom)) [[unlikely]]
+    {
+        return false;
+    }
+    return *pGeom != nullptr;   // Treat null geometry is a failure
 }
+
+PyObject* Environment::createDatetimeModule()
+{
+    return PyImport_ImportModule("datetime");
+}
+
+PyObject* Environment::createDatetimeType()
+{
+    PyObject* module = datetimeModule();
+    if (!module) return nullptr;
+    return PyObject_GetAttrString(module, "datetime");
+}
+
+PyObject* Environment::createFromtimestampMethod()
+{
+    PyObject* datetime = datetimeType();
+    if (!datetime) return nullptr;
+    return PyObject_GetAttrString(datetime, "fromtimestamp");
+}
+
+PyObject* Environment::createUtcTimezone()
+{
+    PyObject* module = datetimeModule();
+    if (!module) return nullptr;
+
+    PyObject* timezone = PyObject_GetAttrString(module, "timezone");
+    if (!timezone) return nullptr;
+
+    PyObject* utc = PyObject_GetAttrString(timezone, "utc");
+    Py_DECREF(timezone);
+    return utc;
+}
+
+PyObject* Environment::datetime(clarisma::DateTime timestamp)
+{
+    PyObject* method = fromtimestampMethod();
+    if (!method) return nullptr;
+
+    PyObject* utc = utcTimezone();
+    if (!utc) return nullptr;
+
+    double seconds = static_cast<double>(timestamp) / 1000.0;
+    return PyObject_CallFunction(method, "dO", seconds, utc);
+}
+
 
 Environment Environment::ENV;
 

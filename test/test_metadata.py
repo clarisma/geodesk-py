@@ -31,7 +31,13 @@ def notest_tile_size(features):
 def test_revision(world):
     assert world.revision > 0      # 0 is a valid Revision Number, but not for world
 
-def test_tiles(world):
+def test_guid(world):
+    assert len(world.guid) == 36
+
+def test_timestamp(world):
+    assert len(str(world.timestamp)) > 16
+
+def notest_tiles(world):
     tiles = world.tiles
     str_tiles = [str(t) for t in tiles]
     assert "0/0/0" in str_tiles

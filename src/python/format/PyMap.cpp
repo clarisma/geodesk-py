@@ -224,6 +224,7 @@ void PyMap::dealloc(PyMap* self)
 	{
 		Py_XDECREF(*p++);
 	}
+	Py_TYPE(self)->tp_free(self);
 }
 
 void PyMap::releaseItems()
@@ -603,6 +604,8 @@ const char* PyMap::writeToFile()
 	FileBuffer buf(file, 64 * 1024);
 	MapWriter out(&buf, *this);
 
+	bool useRequestedWithHeader = attributes[BASEMAP] == nullptr;
+		// For the default OSM map, send X-Requested-With header
 	out.writeConstString(
 		"<html><head><meta charset=\"utf-8\">"
 		"<link rel=\"stylesheet\" href=\"");
@@ -612,13 +615,18 @@ const char* PyMap::writeToFile()
 	out.writeConstString("\">\n<script src=\"");
 	s = stringAttribute(LEAFLET_URL);
 	out.writeReplacedString(s, "{leaflet_version}", leafletVersionStr);
+	out.writeConstString("\"></script>\n");
+	if (useRequestedWithHeader)
+	{
+		out.writeConstString(
+			"<script src=\"https://unpkg.com/leaflet-wms-header@1.0.13/index.js\">"
+			"</script>\n");
+	}
 	out.writeConstString(
-		"\"></script>\n"
-		"<script src=\"https://unpkg.com/leaflet-wms-header@1.0.13/index.js\"></script>\n"
 		"<style>\n#map {height: 100%;}\nbody {margin:0;}\n</style>\n"
 		"</head>\n<body>\n<div id=\"map\"> </div>\n"
 		"<script>");
-	out.writeScript();
+	out.writeScript(useRequestedWithHeader);
 	out.writeConstString("</script></body></html>");
 	out.flush();
 	// no need to close file, ~FileBuffer does this
@@ -665,24 +673,37 @@ PyTypeObject PyMap::TYPE =
 };
 
 
-void MapWriter::writeScript()
+void MapWriter::writeScript(bool useRequestedWithHeader)
 {
 	writeConstString(
 		"var map = L.map('map');\n"
 		"var tilesUrl='");
-	writeString(map_.stringAttribute(PyMap::BASEMAP));
+	const char* basemap = map_.stringAttribute(PyMap::BASEMAP);
+	bool customMap = (basemap != PyMap::ATTR_DEFAULTS[PyMap::BASEMAP]);
+	writeString(basemap);
 	writeConstString("';\nvar tilesAttrib=\"");
 	Json::writeEscaped(*this, map_.stringAttribute(PyMap::ATTRIBUTION));
-	writeConstString(
-		"\";\nvar tileLayer = new L.TileLayer("
-		"tilesUrl, {minZoom: ");
+	writeConstString("\";\nvar tileLayer = ");
+	if (useRequestedWithHeader)
+	{
+		writeConstString("L.TileLayer.wmsHeader(");
+	}
+	else
+	{
+		writeConstString("new L.TileLayer(");
+	}
+	writeConstString("tilesUrl, {minZoom: ");
 	formatInt(0);		// TODO: MIN_ZOOM
 	writeConstString(", maxZoom: ");
 	formatInt(19);		// TODO: MAX_ZOOM
-	writeConstString(
-		", attribution: tilesAttrib},"
-		"[{header: 'X-Requested-With', "
-		"value: 'geodesk-py/" GEODESK_PY_VERSION "'}], null);\n"
+	writeConstString(", attribution: tilesAttrib}");
+	if (useRequestedWithHeader)
+	{
+		writeConstString(
+			",[{header: 'X-Requested-With', "
+			"value: 'geodesk-py/" GEODESK_PY_VERSION "'}], null");
+	}
+	writeConstString(");\n"
 		"map.setView([51.505, -0.09], 13);\n"      // TODO
 		"map.addLayer(tileLayer);\n"
 		"L.control.scale().addTo(map);\n");
@@ -738,7 +759,7 @@ void MapWriter::writeWay(WayPtr way)
 }
 
 // TODO: don't allow placeholders/empty rels
-void MapWriter::writeRelation(FeatureStore* store, RelationPtr relation)
+void MapWriter::writeRelation(const FeatureStore* store, RelationPtr relation)
 {
 	if (relation.isArea())
 	{
@@ -765,7 +786,7 @@ void MapWriter::writeRelation(FeatureStore* store, RelationPtr relation)
 	
 }
 
-void MapWriter::writeRelationMembers(FeatureStore* store, RelationPtr relation, RecursionGuard& guard)
+void MapWriter::writeRelationMembers(const FeatureStore* store, RelationPtr relation, RecursionGuard& guard)
 {
 	bool first = true;
 	FastMemberIterator iter(store, relation);
@@ -882,6 +903,10 @@ void MapWriter::writeGeometryCollection(GEOSContextHandle_t context, const GEOSG
 
 void MapWriter::writeObject(PyObject* obj)
 {
+	// Skip missing items (e.g. `.first` of an empty query)
+	// to avoid #78
+	if (obj == Py_None) [[unlikely]] return;
+
 	PyTypeObject* type = Py_TYPE(obj);
 	geos::geom::Geometry* geom;
 
@@ -912,12 +937,14 @@ void MapWriter::writeObject(PyObject* obj)
 	else if (Python::isIterable(obj))
 	{
 		PyObject* iter = PyObject_GetIter(obj);
+		// TODO: check for null iter
 		PyObject* childObj;
 		while ((childObj = PyIter_Next(iter)))
 		{
 			writeObject(childObj);
 			Py_DECREF(childObj);
 		}
+		Py_DECREF(iter);
 		return;		// don't continue to attributes/tooltip/link
 	}
 	else if (Environment::get().getGeosGeometry(obj, (GEOSGeometry**)&geom))

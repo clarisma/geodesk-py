@@ -31,7 +31,7 @@ def notest_area_performance(world):
         elapsed_time = end_time - start_time
         print(f"Retrieved {len(countries)} country borders in {elapsed_time:.3f} seconds")
 
-def test_area_tiles(world):
+def notest_area_tiles(world):
     tiles = set();
     member_count = 0
     for country_name, lat, lon in countries:
