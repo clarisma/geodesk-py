@@ -64,7 +64,8 @@ PyObject* PyFormatter::call(PyFormatter* self, PyObject* args, PyObject* kwargs)
 void PyFormatter::dealloc(PyFormatter* self)
 {
 	Py_DECREF(self->target);		// never null
-	Py_XDECREF(self->idSchema);		// may be null	
+	Py_XDECREF(self->idSchema);		// may be null
+	Py_TYPE(self)->tp_free(self);
 }
 
 int PyFormatter::lookupAttr(PyObject* key)

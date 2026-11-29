@@ -224,6 +224,7 @@ void PyMap::dealloc(PyMap* self)
 	{
 		Py_XDECREF(*p++);
 	}
+	Py_TYPE(self)->tp_free(self);
 }
 
 void PyMap::releaseItems()
