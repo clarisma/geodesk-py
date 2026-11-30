@@ -3,9 +3,10 @@
 
 #include "PyTile.h"
 #include "python/geom/PyBox.h"
+#include "python/feature/PyFeature.h"
+#include <functional>
 
 #include "PyTile_lookup.cxx"
-#include "python/feature/PyFeature.h"
 
 PyTile* PyTile::create(FeatureStore* store, Tile tile, Tip tip)
 {
@@ -13,16 +14,15 @@ PyTile* PyTile::create(FeatureStore* store, Tile tile, Tip tip)
 	if (self)
 	{
 		store->addref();
-		self->store = store;
-		self->tile_ = tile;
-		self->tip_ = tip;
+		self->store_ = store;
+		self->tile_ = TileRef(tile, tip);
 	}
 	return self;
 }
 
 void PyTile::dealloc(PyTile* self)
 {
-	self->store->release();
+	self->store_->release();
 	Py_TYPE(self)->tp_free(self);
 }
 
@@ -30,7 +30,7 @@ PyObject* PyTile::getattro(PyTile* self, PyObject* nameObj)
 {
 	Py_ssize_t len;
 	const char* name = PyUnicode_AsUTF8AndSize(nameObj, &len);
-	if (!name) return NULL;
+	if (!name) return nullptr;
 
 	PyTileAttribute* attr = PyTile_AttrHash::lookup(name, len);
 	if (attr)
@@ -44,7 +44,7 @@ PyObject* PyTile::getattro(PyTile* self, PyObject* nameObj)
 
 Py_hash_t PyTile::hash(PyTile* self)
 {
-	return static_cast<uint32_t>(self->tile_);
+	return Python::hash(self->tile_);
 }
 
 /*
@@ -76,11 +76,11 @@ PyObject* PyTile::richcompare(PyTile* self, PyObject* other, int op)
 		switch (op)
 		{
 		case Py_EQ:
-			res = (self->store == tile->store && self->tip_ == tile->tip_) ?
+			res = (self->store_ == tile->store_ && self->tile_ == tile->tile_) ?
 				Py_True : Py_False;
 			break;
 		case Py_NE:
-			res = (self->store != tile->store || self->tip_ != tile->tip_) ?
+			res = (self->store_ != tile->store_ || self->tile_ != tile->tile_) ?
 				Py_True : Py_False;
 			break;
 		default:
@@ -109,7 +109,7 @@ PyObject* PyTile::richcompare(PyTile* self, PyObject* other, int op)
 
 PyObject* PyTile::str(PyTile* self)
 {
-	Tile tile = self->tile_;
+	const TileRef tile = self->tile_;
 	return PyUnicode_FromFormat("%d/%d/%d", tile.zoom(), tile.column(), tile.row());
 }
 
@@ -125,14 +125,14 @@ PyObject* PyTile::children(PyTile* self)
 
 PyObject* PyTile::column(PyTile* self)
 {
-	return PyLong_FromLong(self->tile_.column());
+	return Python::number(self->tile_.column());
 }
 
 PyObject* PyTile::exports(PyTile* self)
 {
-	if (self->store)
+	if (self->store_)
 	{
-		TilePtr pTile = self->store->fetchTile(self->tip_);
+		TilePtr pTile = self->tilePtr();
 		if (pTile)
 		{
 			uint32_t count = 0;
@@ -151,7 +151,7 @@ PyObject* PyTile::exports(PyTile* self)
 				}
 				else
 				{
-					item = PyFeature::create(self->store, pFeature, Py_None);
+					item = PyFeature::create(self->store_, pFeature, Py_None);
 					if (!item)
 					{
 						Py_DecRef(list);
@@ -206,17 +206,17 @@ PyObject* PyTile::parent(PyTile* self)
 PyObject* PyTile::revision(PyTile* self)
 {
 	uint32_t revision = 0;
-	if (self->store)
+	if (self->store_)
 	{
-		TilePtr pTile = self->store->fetchTile(self->tip_);
+		TilePtr pTile = self->tilePtr();
 		if (pTile) revision = pTile.revision();
 	}
-	return PyLong_FromLong(revision);
+	return Python::number(revision);
 }
 
 PyObject* PyTile::row(PyTile* self)
 {
-	return PyLong_FromLong(self->tile_.row());
+	return Python::number(self->tile_.row());
 }
 
 PyObject* PyTile::shape(PyTile* self)
@@ -228,22 +228,22 @@ PyObject* PyTile::shape(PyTile* self)
 PyObject* PyTile::size(PyTile* self)
 {
 	uint32_t size = 0;
-	if (self->store)
+	if (self->store_)
 	{
-		TilePtr pTile = self->store->fetchTile(self->tip_);
+		TilePtr pTile = self->tilePtr();
 		if (pTile) size = pTile.totalSize();
 	}
-	return PyLong_FromLong(size);
+	return Python::number(size);
 }
 
 PyObject* PyTile::tip(PyTile* self)
 {
-	return PyLong_FromLong(self->tip_);
+	return Python::number(self->tile_.tip());
 }
 
 PyObject* PyTile::zoom(PyTile* self)
 {
-	return PyLong_FromLong(self->tile_.zoom());
+	return Python::number(self->tile_.zoom());
 }
 
 PyTypeObject PyTile::TYPE =

@@ -13,7 +13,7 @@ if __name__ == '__main__':
             print(f"- {member} as {member.role}")
     """
     
-    # pytest.main(["-rA", "-s", "--durations=9999"])
+    pytest.main(["-rA", "-s", "--durations=9999"])
     # pytest.main(["test_features.py::test_query_parser", "-rA", "--durations=9999"])
     # pytest.main(["test_rtree.py::test_rtree", "-rA", "--durations=9999"])
     # pytest.main(["test_polygonizer.py::test_polygonizer", "-rA", "-s", "--durations=9999"])
@@ -50,4 +50,4 @@ if __name__ == '__main__':
     # pytest.main(["filter/test_intersecting.py::test_intersecting_contains_mp", "-rA", "-s", "--durations=9999"])
     # pytest.main(["geom/test_centroid.py", "-rA", "-s", "--durations=9999"])
     # pytest.main(["test_parents.py::test_parent_relations", "-rA", "-s", "--durations=9999"])
-    pytest.main(["test_concur.py", "-rA", "-s", "--durations=9999"])
+    # pytest.main(["test_concur.py", "-rA", "-s", "--durations=9999"])

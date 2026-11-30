@@ -5,6 +5,7 @@
 
 #include <Python.h>
 #include <string_view>
+#include "PythonPtr.h"
 
 namespace Python
 {
@@ -65,6 +66,27 @@ namespace Python
 		return PyUnicode_FromStringAndSize(s, len);
 	}
 
+	/// Creates a Python list from a sized range.
+	/// @param range Source range.
+	/// @param transform Callable returning a new reference or nullptr.
+	/// @return New reference to a Python list, or nullptr on error.
+	template<std::ranges::sized_range Range, typename Transform>
+	PyObject* createList(const Range& range, Transform&& transform)
+	{
+		const auto size = std::ranges::size(range);
+		PythonPtr list(PyList_New(static_cast<Py_ssize_t>(size)));
+		if (!list) return nullptr;
+
+		Py_ssize_t index = 0;
+		for (const auto& value : range)
+		{
+			PyObject* item = std::invoke(transform, value);
+			if (!item) return nullptr;
+			PyList_SET_ITEM(list.get(), index++, item);
+		}
+		return list.release();
+	}
+
 	inline PyObject* badKeyword(const char* str)
 	{
 		PyErr_Format(PyExc_TypeError, "%s: invalid keyword argument", str);
@@ -75,6 +97,12 @@ namespace Python
 	{
 		PyErr_Format(PyExc_TypeError, "Invalid argument type (%s)", type->tp_name);
 		return NULL;
+	}
+
+	template <typename T>
+	Py_hash_t hash(T val)
+	{
+		return static_cast<Py_hash_t>(std::hash<T>{}(val));
 	}
 
 	inline bool isNumeric(PyObject* obj)
@@ -108,6 +136,11 @@ namespace Python
 	inline PyObject* boolValue(bool b)
 	{
 		return newRef(b ? Py_True : Py_False);
+	}
+
+	inline PyObject* number(uint32_t v)
+	{
+		return PyLong_FromLongLong(v);
 	}
 
 	inline void set(PyObject** ptr, PyObject* newVal)

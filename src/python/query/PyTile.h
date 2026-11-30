@@ -4,18 +4,15 @@
 #pragma once
 #include <Python.h>
 #include <geodesk/feature/FeatureStore.h>
+#include <geodesk/feature/TilePtr.h>
+#include <geodesk/feature/TileRef.h>
 #include <geodesk/feature/Tip.h>
-#include <geodesk/geom/Tile.h>
 
 using namespace geodesk;
 
 class PyTile : public PyObject
 {
 public:
-	FeatureStore* store;
-	Tile tile_;
-	Tip tip_;
-
 	static PyTypeObject TYPE;
 	static PyMethodDef METHODS[];
 	static PyMemberDef MEMBERS[];
@@ -23,6 +20,11 @@ public:
 	static PyNumberMethods NUMBER_METHODS;
 	static PySequenceMethods SEQUENCE_METHODS;
 	static PyMappingMethods MAPPING_METHODS;
+
+	TilePtr tilePtr() const
+	{
+		return store_->fetchTile(tile_.tip());
+	}
 
 	static PyTile* create(FeatureStore* store, Tile tile, Tip tip);
 	static void dealloc(PyTile* self);
@@ -53,4 +55,8 @@ public:
 	static PyObject* zoom(PyTile* self);
 
 	static PyObject* tiles(std::span<FeaturePtr> features, const Box& bounds);
+
+private:
+	const FeatureStore* store_;
+	TileRef tile_;
 };
