@@ -7,9 +7,9 @@
 #include <clarisma/util/RefCounted.h>
 #include <geodesk/geom/Coordinate.h>
 #include <geodesk/geom/FixedLonLat.h>
-#include "python/util/PythonRef.h"
+#include "python/util/PythonPtr.h"
 
-using PyFeatureRef = PythonRef<PyChangedFeature>;
+using PyChangedFeaturePtr = PythonPtr<PyChangedFeature>;
 
 class Changes : public clarisma::RefCounted
 {
@@ -44,13 +44,13 @@ private:
     void addCreated(PyChangedFeature* f);
 
     bool live_ = true;
-    clarisma::HashMap<FixedLonLat, PyFeatureRef> createdAnonNodes_;
-    clarisma::HashMap<Coordinate, PyFeatureRef> existingAnonNodes_;
-    std::vector<PyFeatureRef> created_[3];
-    clarisma::HashMap<uint64_t, PyFeatureRef> existing_[3];
-    PyObjectRef tags_;              // dictionary of changeset tags
-    PyObjectRef outerString_;
-    PyObjectRef innerString_;
+    clarisma::HashMap<FixedLonLat, PyChangedFeaturePtr> createdAnonNodes_;
+    clarisma::HashMap<Coordinate, PyChangedFeaturePtr> existingAnonNodes_;
+    std::vector<PyChangedFeaturePtr> created_[3];
+    clarisma::HashMap<uint64_t, PyChangedFeaturePtr> existing_[3];
+    PyObjectPtr tags_;              // dictionary of changeset tags
+    PyObjectPtr outerString_;
+    PyObjectPtr innerString_;
 
     friend class ChangeWriter;
 };

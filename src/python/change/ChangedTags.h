@@ -4,7 +4,6 @@
 #pragma once
 #include <geodesk/feature/FeaturePtr.h>
 #include <vector>
-#include "python/util/PythonRef.h"
 
 using namespace geodesk;
 

@@ -10,8 +10,7 @@
 
 using namespace clarisma;
 
-Changes::Changes(PyObject* tags) :
-	refcount_(1)
+Changes::Changes(PyObject* tags)
 {
 	tags_.reset((tags));
 	outerString_.reset(PyUnicode_FromString("outer"));
@@ -36,7 +35,7 @@ void Changes::addCreated(PyChangedFeature* f)
 	if (live_) [[likely]]
 	{
 		int type = f->type();
-		created_[type].emplace_back(PyFeatureRef::makeNew(f));
+		created_[type].emplace_back(PyChangedFeaturePtr::borrow(f));
 		f->setId(-created_[type].size());
 	}
 }
@@ -57,7 +56,7 @@ PyChangedFeature* Changes::createNode(FixedLonLat lonLat)
 	if (!node) return nullptr;
 	if (live_)	[[likely]]
 	{
-		createdAnonNodes_[lonLat] = PyFeatureRef::makeNew(node);
+		createdAnonNodes_[lonLat] = PyChangedFeaturePtr::borrow(node);
 		addCreated(node);
 	}
 	return node;
@@ -93,7 +92,7 @@ PyChangedFeature* Changes::modify(const FeatureStore* store, uint64_t id, Coordi
 	if (!node) return nullptr;
 	if (live_) [[likely]]
 	{
-		existingAnonNodes_[xy] = PyFeatureRef::makeNew(node);
+		existingAnonNodes_[xy] = PyChangedFeaturePtr::borrow(node);
 	}
 	return node;
 }
@@ -110,7 +109,7 @@ PyChangedFeature* Changes::modify(PyAnonymousNode* node)
 	if (!changed) return nullptr;
 	if (live_) [[likely]]
 	{
-		existingAnonNodes_[xy] = PyFeatureRef::makeNew(changed);
+		existingAnonNodes_[xy] = PyChangedFeaturePtr::borrow(changed);
 	}
 	return changed;
 }
@@ -129,7 +128,7 @@ PyChangedFeature* Changes::modify(PyFeature* feature)
 	if (!changed) return nullptr;
 	if (live_) [[likely]]
 	{
-		features[id] = PyFeatureRef::makeNew(changed);
+		features[id] = PyChangedFeaturePtr::borrow(changed);
 	}
 	return changed;
 }

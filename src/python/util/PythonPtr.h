@@ -18,6 +18,8 @@
 /// refcount; moving transfers ownership. All operations are
 /// null-safe (Py_XINCREF / Py_XDECREF).
 ///
+template<typename T = PyObject>
+requires std::is_base_of_v<PyObject, T>
 class PythonPtr
 {
 public:
@@ -25,10 +27,10 @@ public:
     PythonPtr() noexcept : obj_(nullptr) {}
 
     /// Takes ownership of a new (strong) reference. Does not incref.
-    explicit PythonPtr(PyObject* obj) noexcept : obj_(obj) {}
+    explicit PythonPtr(T* obj) noexcept : obj_(obj) {}
 
     /// Wraps a borrowed reference, incrementing its refcount.
-    static PythonPtr borrow(PyObject* obj) noexcept
+    static PythonPtr borrow(T* obj) noexcept
     {
         Py_XINCREF(obj);
         return PythonPtr(obj);
@@ -47,6 +49,13 @@ public:
     ~PythonPtr()
     {
         Py_XDECREF(obj_);
+    }
+
+    template<typename U>
+    static PythonPtr cast(PythonPtr<U>&& other) noexcept
+    {
+        assert(!other || PyObject_TypeCheck(other.object(), &T::TYPE));
+        return PythonPtr(static_cast<T*>(other.release()));
     }
 
     PythonPtr& operator=(const PythonPtr& other) noexcept
@@ -71,24 +80,24 @@ public:
     }
 
     /// Returns the raw pointer without affecting ownership.
-    PyObject* get() const noexcept { return obj_; }
+    T* get() const noexcept { return obj_; }
 
     /// Releases ownership and returns the raw pointer without
     /// decrementing the refcount. Use when passing the reference to
     /// an API that steals it (e.g. PyTuple_SET_ITEM) or when
     /// returning it from a C function.
-    PyObject* release() noexcept
+    T* release() noexcept
     {
-        PyObject* obj = obj_;
+        T* obj = obj_;
         obj_ = nullptr;
         return obj;
     }
 
     /// Drops the current reference (if any) and takes ownership of
     /// `obj` (a new reference; does not incref).
-    void reset(PyObject* obj = nullptr) noexcept
+    void reset(T* obj = nullptr) noexcept
     {
-        PyObject* old = obj_;
+        T* old = obj_;
         obj_ = obj;
         Py_XDECREF(old);
     }
@@ -111,10 +120,14 @@ public:
     }
 
 private:
-    PyObject* obj_;
+    T* obj_;
 };
 
-inline void swap(PythonPtr& a, PythonPtr& b) noexcept
+template<typename T = PyObject>
+requires std::is_base_of_v<PyObject, T>
+void swap(PythonPtr<T>& a, PythonPtr<T>& b) noexcept
 {
     a.swap(b);
 }
+
+using PyObjectPtr = PythonPtr<>;

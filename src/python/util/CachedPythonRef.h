@@ -70,7 +70,7 @@ public:
         PyObject* obj = get();
         if (obj) [[likely]] return obj;
 
-        PythonPtr candidate(std::forward<Factory>(factory)());
+        PyObjectPtr candidate(std::forward<Factory>(factory)());
         if (!candidate) return nullptr;
 
         PyObject* expected = nullptr;

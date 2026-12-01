@@ -4,7 +4,7 @@
 #pragma once
 #include <geos_c.h>
 #include <geodesk/geom/FixedLonLat.h>
-#include "python/util/PythonRef.h"
+#include "python/util/PythonPtr.h"
 #include "ChangedTags.h"
 
 using namespace geodesk;
@@ -117,7 +117,7 @@ private:
 	int accept_ = 0;
 	int received_ = 0;
 	FixedLonLat coordinate_;
-	PythonRef<PyObject> children_;
+	PyObjectPtr children_;
 	ChangedTags tags_;
 	const GEOSGeometry* geom_ = nullptr;
 };
