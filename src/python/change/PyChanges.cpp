@@ -18,7 +18,7 @@ PyChanges* PyChanges::createNew(PyTypeObject* type, PyObject* args, PyObject* kw
 	PyChanges* self = (PyChanges*)TYPE.tp_alloc(&TYPE, 0);
 	if (self)
 	{
-		self->changes_ = new Changeset(nullptr);	// TODO: tags
+		self->changes_ = new Changes(nullptr);	// TODO: tags
 	}
 	return self;
 }

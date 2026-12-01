@@ -5,13 +5,13 @@
 
 #include "python/Environment.h"
 
-class Changeset;
+class Changes;
 class PyChangedFeature;
 
 class FeatureBuilder
 {
 public:
-    FeatureBuilder(Changeset* changes, GEOSContextHandle_t context) :
+    FeatureBuilder(Changes* changes, GEOSContextHandle_t context) :
         changes_(changes), context_(context) {}
 
     PyChangedFeature* fromGeometry(const GEOSGeometry* geom);
@@ -32,6 +32,6 @@ private:
         // TODO: lower this target, this is the absolute max,
         // split at 1000 or 1500 nodes max
 
-    Changeset* changes_;
+    Changes* changes_;
     GEOSContextHandle_t context_;
 };

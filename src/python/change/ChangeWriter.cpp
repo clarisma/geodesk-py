@@ -8,7 +8,7 @@
 
 using namespace clarisma;
 
-void ChangeWriter::write(Changeset* changes, bool asOsc)
+void ChangeWriter::write(Changes* changes, bool asOsc)
 {
     out_ << (asOsc ? "<osmChange" : "<osm");
     out_ << " version=\"0.6\" generator=\"geodesk-py/" GEODESK_PY_VERSION "\">\n";

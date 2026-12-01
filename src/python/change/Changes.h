@@ -11,10 +11,10 @@
 
 using PyFeatureRef = PythonRef<PyChangedFeature>;
 
-class Changeset : public clarisma::RefCounted
+class Changes : public clarisma::RefCounted
 {
 public:
-    explicit Changeset(PyObject* tags);
+    explicit Changes(PyObject* tags);
 
     void clear();
 

@@ -8,7 +8,7 @@
 #include "ChangedTags.h"
 
 using namespace geodesk;
-class Changeset;
+class Changes;
 class PyChangedFeature;
 
 /*
@@ -76,7 +76,7 @@ class PyChangedFeature;
 class ChangeSpec
 {
 public:
-	ChangeSpec(Changeset* changes, int accept) :
+	ChangeSpec(Changes* changes, int accept) :
 		changes_(changes), accept_(accept)
 	{
 		assert(changes);
@@ -113,7 +113,7 @@ private:
 
 	static void errorExpectedTag();
 
-	Changeset* changes_ = nullptr;
+	Changes* changes_ = nullptr;
 	int accept_ = 0;
 	int received_ = 0;
 	FixedLonLat coordinate_;

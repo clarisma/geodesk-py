@@ -20,14 +20,14 @@
 
 // TODO: explicit create of a coordinate-only node should not deduplicate
 
-PyChangedFeature* PyChangedFeature::create(Changeset* changes, int type)
+PyChangedFeature* PyChangedFeature::create(Changes* changes, int type)
 {
 	PyChangedFeature* self = (PyChangedFeature*)TYPE.tp_alloc(&TYPE, 0);
 	if (self) self->init(changes, (Type)type, 0);
 	return self;
 }
 
-PyChangedFeature* PyChangedFeature::createNode(Changeset* changes, FixedLonLat lonLat)
+PyChangedFeature* PyChangedFeature::createNode(Changes* changes, FixedLonLat lonLat)
 {
 	PyChangedFeature* self = create(changes, NODE);
 	if (self)
@@ -40,7 +40,7 @@ PyChangedFeature* PyChangedFeature::createNode(Changeset* changes, FixedLonLat l
 	return self;
 }
 
-PyChangedFeature* PyChangedFeature::createNode(Changeset* changes, PyAnonymousNode* node)
+PyChangedFeature* PyChangedFeature::createNode(Changes* changes, PyAnonymousNode* node)
 {
 	PyChangedFeature* self = (PyChangedFeature*)TYPE.tp_alloc(&TYPE, 0);
 	if (self)
@@ -54,7 +54,7 @@ PyChangedFeature* PyChangedFeature::createNode(Changeset* changes, PyAnonymousNo
 	return self;
 }
 
-PyChangedFeature* PyChangedFeature::create(Changeset* changes, PyFeature* feature)
+PyChangedFeature* PyChangedFeature::create(Changes* changes, PyFeature* feature)
 {
 	PyChangedFeature* self = (PyChangedFeature*)TYPE.tp_alloc(&TYPE, 0);
 	if (self)
@@ -83,7 +83,7 @@ PyChangedFeature* PyChangedFeature::create(Changeset* changes, PyFeature* featur
 }
 
 PyChangedFeature* PyChangedFeature::createFeature2D(
-	Changeset* changes, int type, PyObject* children)
+	Changes* changes, int type, PyObject* children)
 {
 	PyChangedFeature* self = create(changes, type);
 	if (self)	[[likely]]
@@ -99,7 +99,7 @@ PyChangedFeature* PyChangedFeature::createFeature2D(
 
 
 PyObject* PyChangedFeature::createChildren(
-	Changeset* changes, PyObject* seq, bool forRelation)
+	Changes* changes, PyObject* seq, bool forRelation)
 {
 	Py_ssize_t n = PySequence_Fast_GET_SIZE(seq);
 	PyObject **items = PySequence_Fast_ITEMS(seq);
@@ -156,7 +156,7 @@ PyChangedFeature* PyChangedFeature::createMember(PyChangedFeature* member, PyObj
 }
 
 
-void PyChangedFeature::init(Changeset* changes, Type type, int64_t id)
+void PyChangedFeature::init(Changes* changes, Type type, int64_t id)
 {
 	changes->addref();
 	changes_ = changes;
@@ -210,7 +210,7 @@ PyObject* PyChangedFeature::getattr(PyChangedFeature* self, PyObject *nameObj)
 }
 
 
-PyObject* PyChangedFeature::loadNodes(Changeset* changes, const FeatureStore* store, WayPtr way)
+PyObject* PyChangedFeature::loadNodes(Changes* changes, const FeatureStore* store, WayPtr way)
 {
 	WayNodeIterator iter(store, way, true, store->hasWaynodeIds());
 	int count = iter.remaining();
@@ -243,7 +243,7 @@ PyObject* PyChangedFeature::loadNodes(Changeset* changes, const FeatureStore* st
 	return list;
 }
 
-PyObject* PyChangedFeature::loadMembers(Changeset* changes, const FeatureStore* store, RelationPtr rel)
+PyObject* PyChangedFeature::loadMembers(Changes* changes, const FeatureStore* store, RelationPtr rel)
 {
 	PyObject* list = PyList_New(0);
 	if (!list) return nullptr;
@@ -693,7 +693,7 @@ PyObject* PyChangedFeature::index(PyObject* self_, PyObject* args)
     return PyListProxy::index(self->children_, args, &childEquals);
 }
 
-PyChangedFeature* PyChangedFeature::promoteChild(Changeset* changes, PyObject *obj, bool withRole)
+PyChangedFeature* PyChangedFeature::promoteChild(Changes* changes, PyObject *obj, bool withRole)
 {
 	PyChangedFeature* child = changes->tryModify(obj);
 	if(child) return child;
@@ -727,7 +727,7 @@ PyChangedFeature* PyChangedFeature::promoteChild(Changeset* changes, PyObject *o
 }
 
 
-PyChangedFeature* PyChangedFeature::coerceChild(Changeset* changes, PyObject* item, bool forRelation)
+PyChangedFeature* PyChangedFeature::coerceChild(Changes* changes, PyObject* item, bool forRelation)
 {
 	PyChangedFeature* changed = promoteChild(changes, item, forRelation);
 	if (!changed) return nullptr;

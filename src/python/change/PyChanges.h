@@ -4,7 +4,7 @@
 #pragma once
 #include <Python.h>
 
-class Changeset;
+class Changes;
 class PyChangedFeature;
 class PyAnonymousNode;
 class PyFeature;
@@ -36,5 +36,5 @@ public:
 	static PyObject* str(PyChanges* self);
 
 private:
-	Changeset* changes_;
+	Changes* changes_;
 };

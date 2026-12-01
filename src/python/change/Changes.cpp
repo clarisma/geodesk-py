@@ -10,7 +10,7 @@
 
 using namespace clarisma;
 
-Changeset::Changeset(PyObject* tags) :
+Changes::Changes(PyObject* tags) :
 	refcount_(1)
 {
 	tags_.reset((tags));
@@ -18,7 +18,7 @@ Changeset::Changeset(PyObject* tags) :
 	innerString_.reset(PyUnicode_FromString("inner"));
 }
 
-void Changeset::clear()
+void Changes::clear()
 {
 	createdAnonNodes_.clear();
 	existingAnonNodes_.clear();
@@ -31,7 +31,7 @@ void Changeset::clear()
 	live_ = false;
 }
 
-void Changeset::addCreated(PyChangedFeature* f)
+void Changes::addCreated(PyChangedFeature* f)
 {
 	if (live_) [[likely]]
 	{
@@ -41,7 +41,7 @@ void Changeset::addCreated(PyChangedFeature* f)
 	}
 }
 
-PyChangedFeature* Changeset::createNode(FixedLonLat lonLat)
+PyChangedFeature* Changes::createNode(FixedLonLat lonLat)
 {
 	PyChangedFeature* node;
 	auto it = createdAnonNodes_.find(lonLat);
@@ -63,7 +63,7 @@ PyChangedFeature* Changeset::createNode(FixedLonLat lonLat)
 	return node;
 }
 
-PyChangedFeature* Changeset::createNode(PyObject* first, PyObject* second)
+PyChangedFeature* Changes::createNode(PyObject* first, PyObject* second)
 {
 	FixedLonLat lonLat;
 	if (!PyMercator::getAgnosticLonLat(&lonLat, first, second))
@@ -73,7 +73,7 @@ PyChangedFeature* Changeset::createNode(PyObject* first, PyObject* second)
 	return createNode(lonLat);
 }
 
-PyChangedFeature* Changeset::createFeature2D(int type, PyObject* children)
+PyChangedFeature* Changes::createFeature2D(int type, PyObject* children)
 {
 	PyChangedFeature* f = PyChangedFeature::createFeature2D(
 		this, type, children);
@@ -81,7 +81,7 @@ PyChangedFeature* Changeset::createFeature2D(int type, PyObject* children)
 	return f;
 }
 
-PyChangedFeature* Changeset::modify(const FeatureStore* store, uint64_t id, Coordinate xy)
+PyChangedFeature* Changes::modify(const FeatureStore* store, uint64_t id, Coordinate xy)
 {
 	auto it = existingAnonNodes_.find(xy);
 	if (it != existingAnonNodes_.end())
@@ -98,7 +98,7 @@ PyChangedFeature* Changeset::modify(const FeatureStore* store, uint64_t id, Coor
 	return node;
 }
 
-PyChangedFeature* Changeset::modify(PyAnonymousNode* node)
+PyChangedFeature* Changes::modify(PyAnonymousNode* node)
 {
 	Coordinate xy(node->x_, node->y_);
 	auto it = existingAnonNodes_.find(xy);
@@ -116,7 +116,7 @@ PyChangedFeature* Changeset::modify(PyAnonymousNode* node)
 }
 
 
-PyChangedFeature* Changeset::modify(PyFeature* feature)
+PyChangedFeature* Changes::modify(PyFeature* feature)
 {
 	uint64_t id = feature->feature.id();
 	auto& features = existing_[feature->feature.typeCode()];
@@ -156,7 +156,7 @@ PyObject* PyChanges::createFeature(PyChanges* self, PyObject* args, PyObject* kw
 
 */
 
-PyChangedFeature* Changeset::tryModify(PyObject* obj)
+PyChangedFeature* Changes::tryModify(PyObject* obj)
 {
 	if (Py_TYPE(obj) == &PyChangedFeature::TYPE)
 	{
@@ -185,7 +185,7 @@ PyChangedFeature* Changeset::tryModify(PyObject* obj)
 }
 
 
-PyObject* Changeset::getTag(PyObject* key) const
+PyObject* Changes::getTag(PyObject* key) const
 {
 	PyObject* value = PyDict_GetItemWithError(tags_.get(), key);
 	if (!value)
@@ -196,7 +196,7 @@ PyObject* Changeset::getTag(PyObject* key) const
 	return Python::newRef(value);
 }
 
-int Changeset::setTag(PyObject* key, PyObject* value)
+int Changes::setTag(PyObject* key, PyObject* value)
 {
 	return PyDict_SetItem(tags_.get(), key, value);
 }

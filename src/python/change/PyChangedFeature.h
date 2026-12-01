@@ -12,7 +12,7 @@
 
 using namespace geodesk;
 namespace clarisma { class Buffer; }
-class Changeset;
+class Changes;
 class PyAnonymousNode;
 class PyFeature;
 
@@ -63,13 +63,13 @@ public:
 	static PyMethodDef METHODS[];
 	static PyMappingMethods MAPPING_METHODS;
 
-	static PyChangedFeature* create(Changeset* changes, int type);
-	static PyChangedFeature* createNode(Changeset* changes, FixedLonLat lonLat);
-	static PyChangedFeature* createNode(Changeset* changes, PyAnonymousNode* node);
-	static PyChangedFeature* createFeature2D(Changeset* changes, int type, PyObject* children);
-	static PyChangedFeature* create(Changeset* changes, PyFeature* feature);
+	static PyChangedFeature* create(Changes* changes, int type);
+	static PyChangedFeature* createNode(Changes* changes, FixedLonLat lonLat);
+	static PyChangedFeature* createNode(Changes* changes, PyAnonymousNode* node);
+	static PyChangedFeature* createFeature2D(Changes* changes, int type, PyObject* children);
+	static PyChangedFeature* create(Changes* changes, PyFeature* feature);
 	static PyChangedFeature* createMember(PyChangedFeature* member, PyObject* role);
-	static PyObject* createChildren(Changeset* changes, PyObject* seq, bool forRelation);
+	static PyObject* createChildren(Changes* changes, PyObject* seq, bool forRelation);
 	static void dealloc(PyChangedFeature* self);
 	static PyObject* getattr(PyChangedFeature* self, PyObject *attr);
 	static int setattr(PyChangedFeature* self, PyObject* nameObj, PyObject* value);
@@ -156,11 +156,11 @@ public:
 	PyListProxy* getNodes();
 	PyListProxy* getMembers();
 
-	static PyChangedFeature* promoteChild(Changeset* changes,
+	static PyChangedFeature* promoteChild(Changes* changes,
 		PyObject *obj, bool withRole);
 
 private:
-	void init(Changeset* changes_, Type type_, int64_t id_);
+	void init(Changes* changes_, Type type_, int64_t id_);
 	void createOrModify(PyObject* args, PyObject* kwargs, bool create);
 	PyObject* getAttribute(int attr);
 	bool setAttribute(int attr, PyObject* value);
@@ -174,10 +174,10 @@ private:
 	//bool setOrRemoveTags(PyObject* dict);
 	//static bool isAtomicTagValue(PyObject* obj);
 
-	static PyObject* loadNodes(Changeset* changes, const FeatureStore* store, WayPtr way);
-	static PyObject* loadMembers(Changeset* changes, const FeatureStore* store, RelationPtr rel);
+	static PyObject* loadNodes(Changes* changes, const FeatureStore* store, WayPtr way);
+	static PyObject* loadMembers(Changes* changes, const FeatureStore* store, RelationPtr rel);
 
-	static PyChangedFeature* coerceChild(Changeset* changes, PyObject* item, bool forRelation);
+	static PyChangedFeature* coerceChild(Changes* changes, PyObject* item, bool forRelation);
 	static PyObject* coerceChild(PyObject* parent, PyObject* item);
 	static void childAdded(PyObject* parent, PyObject* list, PyObject* item);
 	static void childRemoved(PyObject* parent, PyObject* list, PyObject* item);
@@ -199,7 +199,7 @@ private:
 
 	static const PyListProxy::Operations CHILD_OPERATIONS;
 
-	Changeset* changes_;
+	Changes* changes_;
 	int64_t idAndFlags_;
 	uint32_t version_;           // retrieved from Overpass
 	int32_t usageCount_;
