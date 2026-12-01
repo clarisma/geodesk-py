@@ -8,13 +8,17 @@
 #include <geodesk/feature/FeatureUtils.h>
 #include <geodesk/feature/NodePtr.h>
 #include <geodesk/feature/WayNodeIterator.h>
-#include "Changeset.h"
+#include "Changes.h"
 #include "python/Environment.h"
 #include "python/geom/PyCoordinate.h"
 #include "python/feature/PyFeature.h"
 #include "PyCF_attr.cxx"
 #include "PyCF_lookup.cxx"
 #include "python/util/PyDictProxy.h"
+
+// TODO: Detect and break relation reference cycles
+
+// TODO: explicit create of a coordinate-only node should not deduplicate
 
 PyChangedFeature* PyChangedFeature::create(Changeset* changes, int type)
 {
@@ -367,7 +371,7 @@ PyObject* PyChangedFeature::getAttribute(int attr)
 		// TODO: handle DELETE
 		Py_RETURN_NONE;
 	case ID:
-		return PyLong_FromLong(id());
+		return PyLong_FromLongLong(id());
 	case IS_DELETED:
 		return PyBool_FromLong(idAndFlags_ & Flags::DELETED);
 	case IS_NODE:

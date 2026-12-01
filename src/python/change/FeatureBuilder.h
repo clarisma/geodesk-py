@@ -29,6 +29,8 @@ private:
     bool createPolygonParts(PyObject* list, const GEOSGeometry* polygon) const;
 
     static constexpr unsigned int MAX_WAY_NODES = 2000;
+        // TODO: lower this target, this is the absolute max,
+        // split at 1000 or 1500 nodes max
 
     Changeset* changes_;
     GEOSContextHandle_t context_;

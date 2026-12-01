@@ -1,7 +1,7 @@
 // Copyright (c) 2024 Clarisma / GeoDesk contributors
 // SPDX-License-Identifier: LGPL-3.0-only
 
-#include "Changeset.h"
+#include "Changes.h"
 #include "PyChangedFeature.h"
 #include "python/feature/PyFeature.h"
 #include "python/geom/PyCoordinate.h"
@@ -167,7 +167,7 @@ PyChangedFeature* Changeset::tryModify(PyObject* obj)
 		}
 		// TODO: check if it belongs to a different Changeset
 		//  If so, make a copy
-		return changed;
+		return Python::newRef(changed);
 	}
 	if (Py_TYPE(obj) == &PyFeature::TYPE)
 	{

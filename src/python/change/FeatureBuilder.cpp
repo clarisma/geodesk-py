@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 
 #include "FeatureBuilder.h"
-#include "Changeset.h"
+#include "Changes.h"
 #include "PyChangedFeature.h"
 #include "python/geom/PyMercator.h"
 

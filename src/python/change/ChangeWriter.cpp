@@ -4,7 +4,7 @@
 #include "ChangeWriter.h"
 #include <clarisma/util/Xml.h>
 #include "python/version.h"
-#include "Changeset.h"
+#include "Changes.h"
 
 using namespace clarisma;
 

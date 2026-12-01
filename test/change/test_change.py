@@ -55,7 +55,7 @@ def test_change():
 def test_change_tags(monaco):
     f = monaco("na[amenity=restaurant]").first
     changes = Changes()
-    cf = changes[f]
+    cf = changes.modify(f)
     cf.tags = { "cuisine": ["pizza","sushi"], "takeout": True }
     assert cf["cuisine"] == "pizza;sushi"
     assert cf["takeout"] == "yes"

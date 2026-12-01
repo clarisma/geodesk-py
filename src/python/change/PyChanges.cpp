@@ -4,7 +4,7 @@
 #include "PyChanges.h"
 #include <clarisma/data/HashMap.h>
 #include <clarisma/io/FilePath.h>
-#include "Changeset.h"
+#include "Changes.h"
 #include "ChangeSpec.h"
 #include "ChangeWriter.h"
 #include "PyChangedFeature.h"
@@ -27,6 +27,7 @@ void PyChanges::dealloc(PyChanges* self)
 {
 	self->changes_->clear();
 	self->changes_->release();
+    Py_TYPE(self)->tp_free(self);
 }
 
 PyObject* PyChanges::getattro(PyChanges* self, PyObject *attr)

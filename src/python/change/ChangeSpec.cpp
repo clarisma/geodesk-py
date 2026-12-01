@@ -4,7 +4,7 @@
 #include <execution>
 
 #include "ChangeSpec.h"
-#include "Changeset.h"
+#include "Changes.h"
 #include "FeatureBuilder.h"
 #include "PyChangedFeature.h"
 #include "python/Environment.h"
@@ -47,6 +47,7 @@ bool ChangeSpec::parse(PyObject* args, int start, PyObject* kwargs)
     		continue;
     	}
 
+    	// TODO: take any mapping-like object
     	if (PyDict_Check(arg))  // dictionary of tags
     	{
     		if (!tags_.addFromDict(arg)) return false;

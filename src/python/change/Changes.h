@@ -4,26 +4,17 @@
 #pragma once
 #include "PyChangedFeature.h"
 #include <clarisma/data/HashMap.h>
+#include <clarisma/util/RefCounted.h>
 #include <geodesk/geom/Coordinate.h>
 #include <geodesk/geom/FixedLonLat.h>
 #include "python/util/PythonRef.h"
 
 using PyFeatureRef = PythonRef<PyChangedFeature>;
 
-class Changeset
+class Changeset : public clarisma::RefCounted
 {
 public:
     explicit Changeset(PyObject* tags);
-
-    // TODO: Make threadsafe for multithreaded Python
-    void addref() const { ++refcount_; }
-    void release() const
-    {
-        if (--refcount_ == 0)
-        {
-            delete this;
-        }
-    }
 
     void clear();
 
@@ -52,7 +43,6 @@ public:
 private:
     void addCreated(PyChangedFeature* f);
 
-    mutable size_t refcount_;
     bool live_ = true;
     clarisma::HashMap<FixedLonLat, PyFeatureRef> createdAnonNodes_;
     clarisma::HashMap<Coordinate, PyFeatureRef> existingAnonNodes_;
