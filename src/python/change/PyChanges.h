@@ -27,8 +27,8 @@ public:
 	static int setitem(PyChanges* self, PyObject* key, PyObject* value);
 	// static PyObject* richcompare(PyChanges* self, PyObject* other, int op);
 
-	static PyObject* createFeature(PyChanges* self, PyObject* args, PyObject* kwargs);
-	static PyObject* modifyFeature(PyChanges* self, PyObject* args, PyObject* kwargs);
+	static PyObject* createFeature(PyChanges* self, PyObject* const* args, Py_ssize_t argCount, PyObject* kwargs);
+	static PyObject* modifyFeature(PyChanges* self, PyObject* const* args, Py_ssize_t argCount, PyObject* kwargs);
 	static PyObject* deleteFeature(PyChanges* self, PyObject* args, PyObject* kwargs);
 	static PyObject* validate(PyChanges* self, PyObject* args, PyObject* kwargs);
 	static PyObject* save(PyChanges* self, PyObject* args, PyObject* kwargs);

@@ -28,6 +28,7 @@ public:
     bool isEmpty() const { return tags_.empty(); }
     bool addTag(PyObject* key, PyObject* value);
     bool addFromSequence(PyObject* seq);
+    bool addFromIterable(PyObject* seq);
     bool addFromDict(PyObject* dict);
     bool addFrom(PyObject *obj);
     bool applyTo(PyObject* dict) const;

@@ -84,9 +84,9 @@ public:
 
 	// TODO: change to:
 	//  bool parse(PyObject* const* args, Py_ssize_t nargs, PyObject* kwargs);
-	bool parse(PyObject* args, int start, PyObject* kwargs);
+	bool parse(PyObject* const* args, size_t argCount, PyObject* kwargs);
 	PyChangedFeature* create();
-	bool modify(PyChangedFeature* feature) const;
+	bool applyTo(PyChangedFeature* feature) const;
 
 	enum
 	{
@@ -103,6 +103,7 @@ private:
 		PyObject* value;
 	};
 
+	PyObject* acceptSequence(PyObject* seq, int accept);
 	static const char* shapeTypeName(int shapeType);
 	bool acceptShapeType(int shapeType);
 	bool acceptSequenceArg(PyObject* seq);

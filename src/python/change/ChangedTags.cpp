@@ -6,6 +6,7 @@
 #include <geodesk/feature/FeatureStore.h>
 #include <geodesk/feature/TagIterator.h>
 #include "python/feature/PyFeature.h"
+#include "python/util/PythonPtr.h"
 #include "python/util/util.h"
 
 
@@ -79,6 +80,35 @@ bool ChangedTags::addFrom(PyObject *obj)
     Py_DECREF(seq);
     return ok;
 }
+
+// TODO: limit the number of tags?
+// TODO: consistent errors
+bool ChangedTags::addFromIterable(PyObject* seq)
+{
+    PyObjectPtr iter(Python::getPairIterator(seq));
+    if (!iter) return false;
+
+    for (;;)
+    {
+        PyObjectPtr item(PyIter_Next(iter.get()));
+        if (!item) break;
+        PyObjectPtr pair(PySequence_Fast(
+            item.get(), "expected a key-value pair"));
+        if (!pair) return false;
+
+        if (PySequence_Fast_GET_SIZE(pair.get()) != 2)
+        {
+            PyErr_SetString(PyExc_ValueError, "expected a key-value pair");
+            return false;
+        }
+
+        PyObject* key = PySequence_Fast_GET_ITEM(pair.get(), 0);
+        PyObject* value = PySequence_Fast_GET_ITEM(pair.get(), 1);
+        if (!addTag(key, value)) return false;
+    }
+    return !PyErr_Occurred();
+}
+
 
 bool ChangedTags::addFromDict(PyObject* dict)
 {

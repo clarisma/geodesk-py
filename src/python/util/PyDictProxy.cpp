@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 
 #include "PyDictProxy.h"
+
+#include "PythonPtr.h"
 #include "util.h"
 
 PyDictProxy* PyDictProxy::create(PyObject* dict, PyObject* context,
@@ -243,41 +245,24 @@ PyObject* PyDictProxy::_update(PyObject* selfObj, PyObject* args,
         return nullptr;
     }
 
-    PyObject* merged = PyDict_New();
+    PyObjectPtr merged(other ? PyObject_CallOneArg(
+        reinterpret_cast<PyObject*>(&PyDict_Type), other) :
+        PyDict_New());
     if (!merged) return nullptr;
-
-    if (other)
-    {
-        if (PyDict_Update(merged, other) < 0)
-        {
-            Py_DECREF(merged);
-            return nullptr;
-        }
-    }
 
     if (kwargs)
     {
-        if (PyDict_Update(merged, kwargs) < 0)
-        {
-            Py_DECREF(merged);
-            return nullptr;
-        }
+        if (PyDict_Update(merged.get(), kwargs) < 0) return nullptr;
     }
 
     Py_ssize_t pos = 0;
     PyObject* key;
     PyObject* value;
 
-    while (PyDict_Next(merged, &pos, &key, &value))
+    while (PyDict_Next(merged.get(), &pos, &key, &value))
     {
-        if (!self->change(key, value))
-        {
-            Py_DECREF(merged);
-            return nullptr;
-        }
+        if (!self->change(key, value)) return nullptr;
     }
-
-    Py_DECREF(merged);
     Py_RETURN_NONE;
 }
 

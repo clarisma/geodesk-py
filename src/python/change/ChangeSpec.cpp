@@ -18,13 +18,63 @@
 
 // TODO: Ensure args stays referenced for lifetime of this object
 //  (we use borrowed refs for tag keys/values)
-bool ChangeSpec::parse(PyObject* args, int start, PyObject* kwargs)
+bool ChangeSpec::parse(PyObject* const* args, size_t argCount, PyObject* kwargs)
 {
-	assert(PyTuple_Check(args));
-    Py_ssize_t argCount = PyTuple_Size(args);
-    for (Py_ssize_t i=start; i<argCount; i++)
+	// Process kwargs first
+
+	const Py_ssize_t kwCount = kwargs ? PyTuple_GET_SIZE(kwargs) : 0;
+
+	for (Py_ssize_t i = 0; i < kwCount; ++i)
+	{
+		PyObject* nameObj = PyTuple_GET_ITEM(kwargs, i);
+		PyObject* value = args[argCount + i];
+		auto name = Python::getStringView(nameObj);
+		if (!name.data()) [[unlikely]] return false;
+		if (name == "x")
+		{
+
+		}
+		else if (name == "y")
+		{
+
+		}
+		else if (name == "lon")
+		{
+
+		}
+		else if (name == "lat")
+		{
+
+		}
+		else if (name == "shape")
+		{
+
+		}
+		else if (name == "nodes")
+		{
+
+		}
+		else if (name == "members")
+		{
+
+		}
+		else if (name == "type")
+		{
+
+		}
+		else if (name == "osm_type")
+		{
+
+		}
+		else
+		{
+			// TODO: treat kwarg as a tag
+		}
+	}
+
+	for (Py_ssize_t i=0; i<argCount; i++)
     {
-        PyObject* arg = PyTuple_GET_ITEM(args, i); // borrowed ref
+        PyObject* arg = args[i]; // borrowed ref
 		if (Py_TYPE(arg) == &PyCoordinate::TYPE)
         {
             auto* coord = reinterpret_cast<PyCoordinate*>(arg);
@@ -99,6 +149,7 @@ bool ChangeSpec::parse(PyObject* args, int start, PyObject* kwargs)
 
     return true;
 }
+
 
 void ChangeSpec::errorExpectedTag()
 {
@@ -197,7 +248,7 @@ PyChangedFeature* ChangeSpec::create()
 }
 
 
-bool ChangeSpec::modify(PyChangedFeature* feature) const
+bool ChangeSpec::applyTo(PyChangedFeature* feature) const
 {
 	// TODO: set coord, nodes, members
 

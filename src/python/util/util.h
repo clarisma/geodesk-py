@@ -177,6 +177,11 @@ namespace Python
 		#endif
 	}
 
+	/// @brief Obtains an iterator over key-value pairs.
+	/// @param obj A mapping or an iterable of pairs.
+	/// @return An owned iterator reference, or nullptr on error.
+	PyObject* getPairIterator(PyObject* obj);
+
 	PyObject* getCurrentExceptionMessage();
 
 	typedef PyObject* (*Getter)(PyObject*);

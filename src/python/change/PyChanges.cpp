@@ -58,25 +58,23 @@ PyObject* PyChanges::str(PyChanges* self)
 }
 
 
-PyObject* PyChanges::createFeature(PyChanges* self, PyObject* args, PyObject* kwargs)
+PyObject* PyChanges::createFeature(PyChanges* self, PyObject* const* args, Py_ssize_t argCount, PyObject* kwargs)
 {
 	ChangeSpec spec(self->changes_,
 		ChangeSpec::GEOMETRY |
 		ChangeSpec::COORDINATE |
 		ChangeSpec::NODES |
 		ChangeSpec::MEMBERS);
-	if (!spec.parse(args, 0, kwargs)) return nullptr;
+	if (!spec.parse(args, argCount, kwargs)) return nullptr;
 	return spec.create();
 }
 
-PyObject* PyChanges::modifyFeature(PyChanges* self, PyObject* args, PyObject* kwargs)
+PyObject* PyChanges::modifyFeature(PyChanges* self, PyObject* const* args, Py_ssize_t argCount, PyObject* kwargs)
 {
-	assert(PyTuple_Check(args));
-	Py_ssize_t argCount = PyTuple_Size(args);
 	if (argCount == 0)
 	{
 		PyErr_SetString(PyExc_TypeError,
-			"Expected Feature or AnonymousNode");
+			"Expected Feature or Iterable[Feature]");
 		return nullptr;
 	}
 	PyChangedFeature* changed =
@@ -87,8 +85,10 @@ PyObject* PyChanges::modifyFeature(PyChanges* self, PyObject* args, PyObject* kw
 		ChangeSpec::COORDINATE |
 		ChangeSpec::NODES |
 		ChangeSpec::MEMBERS);
-	if (!spec.parse(args, 1, kwargs)) return nullptr;
-	spec.modify(changed);
+	if (!spec.parse(args+1, argCount - 1, kwargs)) return nullptr;
+
+	// TODO: multiple features
+	spec.applyTo(changed);
 	return changed;
 }
 
@@ -159,13 +159,13 @@ PyMethodDef PyChanges::METHODS[] =
 	{
 		"create",
 		(PyCFunction)createFeature,
-		METH_VARARGS | METH_KEYWORDS,
+		METH_FASTCALL | METH_KEYWORDS,
 		"Create a new feature"
 	},
 	{
 		"modify",
 		(PyCFunction)modifyFeature,
-		METH_VARARGS | METH_KEYWORDS,
+		METH_FASTCALL | METH_KEYWORDS,
 		"Modify a feature"
 	},
 	{

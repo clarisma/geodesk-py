@@ -4,6 +4,7 @@
 #include "util.h"
 #include <stdexcept>
 #include "PyFastMethod.h"
+#include "PythonPtr.h"
 
 
 PyObject* Python::createSet(const char** strings) 
@@ -183,3 +184,18 @@ PyObject* Python::getCurrentExceptionMessage()
     Py_XDECREF(exc_traceback);
     return exc_value_str;
 }
+
+PyObject* Python::getPairIterator(PyObject* obj)
+{
+    PyObjectPtr items(PyObject_GetAttrString(obj, "items"));
+    if (items)
+    {
+        PyObjectPtr pairs(PyObject_CallNoArgs(items.get()));
+        if (!pairs) return nullptr;
+        return PyObject_GetIter(pairs.get());
+    }
+    if (!PyErr_ExceptionMatches(PyExc_AttributeError)) return nullptr;
+    PyErr_Clear();
+    return PyObject_GetIter(obj);
+}
+
